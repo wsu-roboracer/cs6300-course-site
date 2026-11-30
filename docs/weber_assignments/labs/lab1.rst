@@ -1,5 +1,6 @@
 .. _doc_weber_lab1:
 
+.. rst-class:: lab-page lab1-page
 
 Lab 1 - Introduction to ROS2
 =============================
@@ -18,4 +19,21 @@ Lab 1 - Introduction to ROS2
 
 .. raw:: html
 
-	<iframe frameborder="10" scrolling="yes" style="width:100%; height:2000px;" allow="clipboard-write" src="https://emgithub.com/iframe.html?target=https%3A%2F%2Fgithub.com%2Ff1tenth%2Ff1tenth_lab1_template%2Fblob%2F24f7320ebf1b9a325a2039d4208204da4454d1ab%2FREADME.md&style=default&type=markdown&showBorder=on&showLineNumbers=on&showFileMeta=on&showFullPath=on&showCopy=on"></iframe>
+    <link rel="stylesheet" href="../../_static/css/lab-readme.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.7/dist/purify.min.js"></script>
+    <script defer src="../../_static/js/lab-readme.js"></script>
+
+    <div class="lab-github-readme"
+         data-lab-id="lab1"
+         data-section-numbers="decimal"
+         data-readme-title="Lab 1: Intro to ROS 2"
+         data-readme-url="https://raw.githubusercontent.com/f1tenth/f1tenth_lab1_template/24f7320ebf1b9a325a2039d4208204da4454d1ab/README.md"
+         data-readme-page="https://github.com/f1tenth/f1tenth_lab1_template/blob/24f7320ebf1b9a325a2039d4208204da4454d1ab/README.md">
+      <p class="lab-readme-status" role="status">Loading the Lab 1 instructions...</p>
+    </div>
+
+    <noscript>
+      <p>JavaScript is required to load the instructions.
+      <a href="https://github.com/f1tenth/f1tenth_lab1_template/blob/24f7320ebf1b9a325a2039d4208204da4454d1ab/README.md">Read Lab 1 on GitHub</a>.</p>
+    </noscript>

@@ -1,5 +1,27 @@
 /* Custom CSS for RoboRacer documentation */
 
+.wy-nav-content-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.wy-nav-content {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+}
+
+.rst-content pre,
+.rst-content mjx-container[display="true"] > mjx-math {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.rst-content footer {
+  margin-top: 2rem;
+}
+
 .sidebar-toggle {
   position: fixed;
   top: 12px;
@@ -48,6 +70,10 @@
 .wy-side-nav-search .version {
   position: relative;
   left: -20px;
+}
+
+.wy-side-nav-search form {
+  padding-top: 1rem;
 }
 
 .sidebar-rail {
@@ -110,7 +136,16 @@ body.sidebar-collapsed .sidebar-rail {
 
 @media screen and (max-width: 768px) {
   .sidebar-toggle,
-  .sidebar-rail {
+  .sidebar-rail,
+  body.sidebar-collapsed .sidebar-rail {
     display: none;
+  }
+
+  body.sidebar-collapsed .wy-nav-content-wrap {
+    margin-left: 0;
+  }
+
+  body.sidebar-collapsed .wy-nav-side.shift {
+    left: 0;
   }
 }
