@@ -25,6 +25,156 @@
         status.appendChild(link);
     }
 
+    function terminalCommands(text) {
+        // Unknown shell syntax stays together rather than guessing execution boundaries.
+        if (/#!|[;&|`]|<<|\$\(/.test(text)) {
+            return null;
+        }
+        var commands = [];
+        var pending = '';
+        var continuation = false;
+        var lines = text.match(/[^\n]*\n|[^\n]+$/g) || [];
+        for (var index = 0; index < lines.length; index += 1) {
+            var line = lines[index];
+            var value = line.trim();
+            if (!continuation && (!value || value.charAt(0) === '#')) {
+                pending += line;
+                continue;
+            }
+            if (!continuation &&
+                !/^(?:mkdir|cd|colcon|docker|source|ros2|git|gh|bringup|rviz2|wc|awk|head)(?:\s|$)/.test(value)) {
+                return null;
+            }
+            var unquoted = value.replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, '');
+            if (/['"]/.test(unquoted)) {
+                return null;
+            }
+            pending += line;
+            continuation = /\\\r?\n?$/.test(line);
+            if (!continuation) {
+                commands.push(pending);
+                pending = '';
+            }
+        }
+        if (continuation || !commands.length) {
+            return null;
+        }
+        commands[commands.length - 1] += pending;
+        return commands;
+    }
+
+    function addCodeCopyButtons() {
+        var buttons = [];
+        container.querySelectorAll('pre').forEach(function (pre, index) {
+            var code = pre.querySelector(':scope > code');
+            if (!code || pre.closest('.lab-readme-code-block')) {
+                return;
+            }
+            var language = (code.className.match(/(?:^|\s)language-([\w-]+)/) || [])[1] || '';
+            var shell = /^(?:bash|sh|shell|zsh|console|shell-session)$/.test(language);
+            var previous = pre.previousElementSibling;
+            var output = /^(?:output|console-output)$/.test(language) ||
+                (shell && previous && /^you should see\b.*\blisted\s*:/i.test(previous.textContent.trim()));
+            var transcript = shell && /(?:^|\n)\s*(?:\$\s|[\w.-]+@\S*[#$]\s)/.test(code.textContent);
+            var commands = shell && !output && !transcript ? terminalCommands(code.textContent) : null;
+            var kind = output ? 'output' : transcript ? 'transcript' : commands ? 'command' : 'code';
+            var label = output ? 'Example output' : transcript ? 'Terminal transcript' :
+                commands ? 'Terminal command' : language ? language + ' code' : 'Code';
+            var parts = commands || [code.textContent];
+            var fragment = document.createDocumentFragment();
+            parts.forEach(function (part, partIndex) {
+                var wrapper = document.createElement('div');
+                wrapper.className = 'lab-readme-code-block';
+                wrapper.dataset.sourceCodeBlock = String(index);
+                wrapper.dataset.codeKind = kind;
+                var toolbar = document.createElement('div');
+                toolbar.className = 'lab-readme-code-toolbar';
+                var caption = document.createElement('span');
+                caption.textContent = label;
+                toolbar.appendChild(caption);
+
+                if (!output && !transcript) {
+                    var button = document.createElement('button');
+                    button.className = 'lab-readme-copy';
+                    button.type = 'button';
+                    button.textContent = commands ? 'Copy command' : 'Copy code';
+                    button.setAttribute('aria-label', button.textContent + ' ' + (index + 1) + '.' + (partIndex + 1));
+                    toolbar.appendChild(button);
+                    buttons.push(button);
+                }
+
+                var block = pre.cloneNode(false);
+                var content = code.cloneNode(false);
+                if (partIndex > 0) {
+                    block.removeAttribute('id');
+                    content.removeAttribute('id');
+                }
+                content.textContent = part;
+                block.appendChild(content);
+                var feedback = document.createElement('span');
+                feedback.className = 'lab-readme-copy-status';
+                feedback.setAttribute('role', 'status');
+                feedback.setAttribute('aria-live', 'polite');
+                feedback.setAttribute('aria-atomic', 'true');
+                wrapper.append(toolbar, block, feedback);
+                fragment.appendChild(wrapper);
+            });
+            pre.replaceWith(fragment);
+        });
+        if (!buttons.length) {
+            return;
+        }
+        var feedbackTimers = new WeakMap();
+        function showCopyResult(button, copied) {
+            var wrapper = button.closest('.lab-readme-code-block');
+            var feedback = wrapper.querySelector('.lab-readme-copy-status');
+            clearTimeout(feedbackTimers.get(button));
+            button.textContent = copied ? 'Copied!' : 'Copy failed';
+            wrapper.classList.toggle('lab-readme-copy-failed', !copied);
+            feedback.textContent = copied ? 'Copied to clipboard.' :
+                'Copy failed. Select and copy the code manually.';
+            if (copied) {
+                feedbackTimers.set(button, setTimeout(function () {
+                    button.textContent = wrapper.dataset.codeKind === 'command' ? 'Copy command' : 'Copy code';
+                    feedback.textContent = '';
+                }, 2000));
+            }
+        }
+        async function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            var input = document.createElement('textarea');
+            input.value = text;
+            input.readOnly = true;
+            input.style.cssText = 'position:fixed;left:-10000px;top:0';
+            document.body.appendChild(input);
+            try {
+                input.select();
+                if (!document.execCommand('copy')) {
+                    throw new Error('Clipboard copy was rejected.');
+                }
+            } finally {
+                input.remove();
+            }
+        }
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                button.disabled = true;
+                var text = button.closest('.lab-readme-code-block').querySelector('pre > code').textContent;
+                copyText(text).then(function () {
+                    showCopyResult(button, true);
+                }, function () {
+                    showCopyResult(button, false);
+                }).finally(function () {
+                    button.disabled = false;
+                    button.focus({ preventScroll: true });
+                });
+            });
+        });
+    }
+
     try {
         if (!window.marked || !window.DOMPurify) {
             throw new Error('The Markdown renderer could not be loaded.');
@@ -174,6 +324,7 @@
             readmeTitle.remove();
         }
         container.replaceChildren.apply(container, Array.from(parsed.body.childNodes));
+        addCodeCopyButtons();
 
         if (window.location.hash) {
             var anchor = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
