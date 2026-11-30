@@ -45,7 +45,14 @@
         parsed.querySelectorAll('a[href]').forEach(function (link) {
             var href = link.getAttribute('href');
             if (href && href.charAt(0) !== '#') {
-                link.href = new URL(href, container.dataset.readmePage).href;
+                var target = new URL(href, container.dataset.readmePage);
+                // Keep this legacy coursekit tutorial link inside the current site.
+                if (lab === 'lab2' && target.origin === 'https://weber-agv.github.io' &&
+                    target.pathname === '/f1tenth_coursekit/tutorials/ModuleA/aeb/aeb_package.html') {
+                    target = new URL('../../tutorials/ModuleA/aeb/aeb_package.html' +
+                        target.search + target.hash, document.baseURI);
+                }
+                link.href = target.href;
             }
         });
         parsed.querySelectorAll('img[src]').forEach(function (image) {
