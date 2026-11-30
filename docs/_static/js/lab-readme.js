@@ -97,8 +97,14 @@
                     var button = document.createElement('button');
                     button.className = 'lab-readme-copy';
                     button.type = 'button';
-                    button.textContent = commands ? 'Copy command' : 'Copy code';
-                    button.setAttribute('aria-label', button.textContent + ' ' + (index + 1) + '.' + (partIndex + 1));
+                    var copyLabel = commands ? 'Copy command' : 'Copy code';
+                    button.title = copyLabel;
+                    button.setAttribute('aria-label', copyLabel + ' ' + (index + 1) + '.' + (partIndex + 1));
+                    button.innerHTML = '<svg class="lab-readme-copy-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<rect x="8" y="8" width="12" height="12" rx="2"></rect>' +
+                        '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>' +
+                        '<svg class="lab-readme-copied-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<path d="m5 12 4 4L19 6"></path></svg>';
                     toolbar.appendChild(button);
                     buttons.push(button);
                 }
@@ -129,13 +135,15 @@
             var wrapper = button.closest('.lab-readme-code-block');
             var feedback = wrapper.querySelector('.lab-readme-copy-status');
             clearTimeout(feedbackTimers.get(button));
-            button.textContent = copied ? 'Copied!' : 'Copy failed';
+            button.dataset.copyState = copied ? 'copied' : 'error';
+            button.title = copied ? 'Copied!' : 'Copy failed';
             wrapper.classList.toggle('lab-readme-copy-failed', !copied);
             feedback.textContent = copied ? 'Copied to clipboard.' :
                 'Copy failed. Select and copy the code manually.';
             if (copied) {
                 feedbackTimers.set(button, setTimeout(function () {
-                    button.textContent = wrapper.dataset.codeKind === 'command' ? 'Copy command' : 'Copy code';
+                    delete button.dataset.copyState;
+                    button.title = wrapper.dataset.codeKind === 'command' ? 'Copy command' : 'Copy code';
                     feedback.textContent = '';
                 }, 2000));
             }

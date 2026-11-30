@@ -169,34 +169,54 @@
 }
 
 .lab-readme-code-block {
+  position: relative;
   min-width: 0;
   max-width: 100%;
-  margin-bottom: 1.5rem;
-  border: 1px solid #e1e4e5;
-  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  border: 1px solid #e1e9b5;
+  border-radius: 2px;
+  background: #f7ffd1;
 }
 
 .lab-readme-code-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem 0.75rem;
-  border-bottom: 1px solid #e1e4e5;
-  background: #f6f8fa;
+  position: absolute;
+  z-index: 1;
+  top: 0.3rem;
+  right: 0.35rem;
   color: #444;
   font-size: 0.8125rem;
 }
 
+.lab-readme-code-toolbar > span {
+  display: none;
+}
+
+.lab-readme-code-block:is([data-code-kind="output"], [data-code-kind="transcript"]) .lab-readme-code-toolbar {
+  position: static;
+  padding: 0.35rem 0.75rem 0;
+}
+
+.lab-readme-code-block:is([data-code-kind="output"], [data-code-kind="transcript"]) .lab-readme-code-toolbar > span {
+  display: inline;
+}
+
 .lab-readme-copy {
-  flex-shrink: 0;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #767676;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
   border-radius: 3px;
-  background: #fff;
-  color: #333;
-  font: inherit;
+  background: transparent;
+  color: #5a6250;
   cursor: pointer;
+}
+
+.lab-readme-copy:hover,
+.lab-readme-copy:focus-visible {
+  border-color: #9ca779;
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .lab-readme-copy:focus-visible {
@@ -204,12 +224,40 @@
   outline-offset: 2px;
 }
 
+.lab-readme-copy svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lab-readme-copy .lab-readme-copied-icon,
+.lab-readme-copy[data-copy-state="copied"] .lab-readme-copy-icon {
+  display: none;
+}
+
+.lab-readme-copy[data-copy-state="copied"] .lab-readme-copied-icon {
+  display: block;
+}
+
+.lab-readme-copy[data-copy-state="copied"] {
+  color: #1b5e20;
+}
+
+.lab-readme-copy[data-copy-state="error"] {
+  color: #b42318;
+}
+
 .lab-readme-code-block > pre {
   max-width: 100%;
   margin: 0;
-  padding: 0.75rem;
+  padding: 0.6rem 2.75rem 0.6rem 0.75rem;
   overflow-x: auto;
   border: 0;
+  background: transparent;
 }
 
 .lab-readme-code-block > pre > code {
@@ -228,6 +276,16 @@
 
 .lab-readme-copy-status:not(:empty) {
   padding: 0.5rem 0.75rem;
+}
+
+.lab-readme-code-block:not(.lab-readme-copy-failed) > .lab-readme-copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .lab-readme-copy-failed .lab-readme-copy-status {
