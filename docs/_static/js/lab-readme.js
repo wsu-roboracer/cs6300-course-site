@@ -117,6 +117,18 @@
             parsed.body.insertBefore(examples, insertionPoint);
         }
 
+        document.querySelectorAll('template[data-readme-after-section]').forEach(function (template) {
+            var heading = parsed.getElementById(template.dataset.readmeAfterSection);
+            if (!heading || heading.parentElement !== parsed.body || !heading.matches('h2')) {
+                throw new Error('Screenshot section not found: ' + template.dataset.readmeAfterSection + '.');
+            }
+            var nextSection = heading.nextElementSibling;
+            while (nextSection && !nextSection.matches('h1, h2')) {
+                nextSection = nextSection.nextElementSibling;
+            }
+            parsed.body.insertBefore(template.content.cloneNode(true), nextSection);
+        });
+
         var romanDigits = [
             [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
             [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
